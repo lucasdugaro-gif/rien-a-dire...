@@ -13,6 +13,10 @@
     scroll-behavior: smooth;
 }
 
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     background: radial-gradient(ellipse at top, #392060, #10091d 65%);
@@ -77,6 +81,16 @@ p {
     font-style: italic;
 }
 
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
 .bouton {
     display: inline-block;
     background: #8246d9;
@@ -86,11 +100,10 @@ p {
     border: none;
     text-decoration: none;
     font-size: 17px;
-    cursor: pointer;
     margin-top: 15px;
 }
 
-.bouton:hover {
+.bouton:hover:not(:disabled) {
     background: #a16af1;
 }
 
@@ -119,7 +132,6 @@ section {
     border-radius: 12px;
     padding: 20px;
     color: white;
-    cursor: pointer;
     font-size: 16px;
     line-height: 1.6;
 }
@@ -132,12 +144,116 @@ section {
     color: #c99aff;
 }
 
-iframe {
-    width: 100%;
-    height: 85vh;
-    background: white;
+#lecture {
+    text-align: center;
+}
+
+.lecteur {
+    display: grid;
+    grid-template-columns: 50px minmax(0, 1fr) 50px;
+    align-items: start;
+    gap: 12px;
+}
+
+.fleche {
+    position: sticky;
+    top: 40vh;
+    width: 50px;
+    height: 50px;
+    background: #8246d9;
+    color: white;
     border: none;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+#pages {
+    min-width: 0;
+}
+
+#pages canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 15px;
+    background: white;
+    border-radius: 5px;
+}
+
+.progression {
+    height: 10px;
+    background: #28163f;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+#barre {
+    height: 100%;
+    width: 12.5%;
+    background: #b58aff;
+    transition: width 0.3s;
+}
+
+.navigation-bas {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#fin {
+    margin-top: 35px;
+    padding: 30px 15px;
+    border-top: 1px solid #684292;
+}
+
+#fin h2 {
+    font-family: Georgia, serif;
+    font-size: 50px;
+}
+
+.notes {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    max-width: 400px;
+    margin: 20px auto;
+}
+
+.note {
+    padding: 15px 5px;
+    background: #28163f;
+    color: white;
+    border: 1px solid #9856ee;
     border-radius: 10px;
+    font-size: 18px;
+}
+
+.note.active {
+    background: #9856ee;
+    box-shadow: 0 0 15px #9856ee80;
+}
+
+.statistiques {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.stat {
+    text-align: center;
+    padding: 25px 10px;
+    background: #28163f;
+    border: 1px solid #7547ad;
+    border-radius: 15px;
+}
+
+.stat strong {
+    display: block;
+    font-size: clamp(24px, 5vw, 40px);
+    color: #d3b0ff;
+    margin: 12px 0;
 }
 
 footer {
@@ -145,6 +261,32 @@ footer {
     padding: 35px;
     border-top: 1px solid #684292;
     color: #c99aff;
+}
+
+@media (max-width: 600px) {
+    section {
+        margin: 15px 8px;
+        padding: 15px;
+    }
+
+    .lecteur {
+        grid-template-columns: 30px minmax(0, 1fr) 30px;
+        gap: 5px;
+    }
+
+    .fleche {
+        width: 30px;
+        height: 38px;
+        font-size: 18px;
+    }
+
+    .chapitres {
+        grid-template-columns: 1fr;
+    }
+
+    nav {
+        gap: 15px;
+    }
 }
 </style>
 </head>
@@ -155,6 +297,7 @@ footer {
     <a href="#accueil">🏠 Accueil</a>
     <a href="#resume">⭐ Résumé</a>
     <a href="#sommaire">📖 Chapitres</a>
+    <a href="#statistiques">📊 Statistiques</a>
     <a href="#auteurs">À propos</a>
 </nav>
 
@@ -232,27 +375,151 @@ footer {
             Ma meilleure amie !!! →
         </button>
 
-        <button class="chapitre" onclick="lire(6)">
+        <button class="chapitre" onclick="lire(5)">
             <strong>Chapitre 5</strong><br>
             … →
         </button>
 
-        <button class="chapitre" onclick="lire(7)">
+        <button class="chapitre" onclick="lire(6)">
             <strong>Chapitre 6</strong><br>
             La mer qui s'effondre sur mon voisin →
         </button>
 
-        <button class="chapitre" onclick="lire(8)">
+        <button class="chapitre" onclick="lire(7)">
             <strong>Chapitre 7</strong><br>
             Infini 8 →
         </button>
 
-        <button class="chapitre" onclick="lire(9)">
+        <button class="chapitre" onclick="lire(8)">
             <strong>Chapitre 8</strong><br>
             Tout redevient à la normale (ou pas) →
         </button>
 
     </div>
+</section>
+
+<section class="carte" id="lecture" hidden>
+
+    <h2 id="titreChapitre">📖 Bonne lecture !</h2>
+
+    <p id="numeroChapitre">Chapitre 1 sur 8</p>
+
+    <div class="progression">
+        <div id="barre"></div>
+    </div>
+
+    <div class="lecteur">
+
+        <button class="fleche" id="precedent"
+                aria-label="Chapitre précédent"
+                onclick="changer(-1)">←</button>
+
+        <div id="pages"></div>
+
+        <button class="fleche" id="suivant"
+                aria-label="Chapitre suivant"
+                onclick="changer(1)">→</button>
+
+    </div>
+
+    <p id="etatLecture" role="status"></p>
+
+    <div class="navigation-bas">
+        <button class="bouton" id="precedentBas"
+                onclick="changer(-1)">← Précédent</button>
+
+        <button class="bouton" id="suivantBas"
+                onclick="changer(1)">Suivant →</button>
+    </div>
+
+    <section id="fin" hidden>
+
+        <h2>FIN</h2>
+
+        <h3>Merci d'avoir lu « Rien à dire ... » !</h3>
+
+        <p class="auteurs">
+            Ce livre a été créé en plein cours de SVT.
+        </p>
+
+        <button class="bouton" id="terminer"
+                onclick="terminerLecture()">
+            ✓ J'ai terminé ma lecture
+        </button>
+
+        <div id="notation" hidden>
+
+            <p>✓ Lecture terminée !</p>
+
+            <h3>Quelle note donnerais-tu au livre ?</h3>
+
+            <div class="notes" id="notes"></div>
+
+            <h2 id="noteChoisie">— / 10</h2>
+
+            <button class="bouton" id="envoyer"
+                    onclick="envoyerNote()" disabled>
+                Envoyer ma note
+            </button>
+
+        </div>
+
+        <div id="merciVote" hidden>
+            <h2>Merci pour ton vote ! 💜</h2>
+            <p id="confirmationNote"></p>
+        </div>
+
+        <p id="messageVote" role="status"></p>
+
+    </section>
+
+    <a class="bouton" href="#sommaire">
+        ↑ Retour au sommaire
+    </a>
+
+</section>
+
+<section class="carte" id="statistiques">
+
+    <h2>📊 Statistiques du livre</h2>
+
+    <div class="statistiques">
+
+        <div class="stat">
+            👁️ Visites
+            <strong id="visites">—</strong>
+        </div>
+
+        <div class="stat">
+            📚 Lectures terminées
+            <strong id="lectures">—</strong>
+        </div>
+
+        <div class="stat">
+            ⭐ Note moyenne
+            <strong id="moyenne">— / 10</strong>
+        </div>
+
+        <div class="stat">
+            🗳️ Nombre de votes
+            <strong id="votes">—</strong>
+        </div>
+
+    </div>
+
+    <p id="etatStats" role="status">
+        Chargement des statistiques...
+    </p>
+
+    <button class="bouton" onclick="actualiserStats()">
+        ↻ Actualiser
+    </button>
+
+    <p>
+        Les visites correspondent aux chargements du site.
+        Les lectures terminées sont déclarées par les lecteurs.
+        Les notes sont facultatives.
+    </p>
 
 </section>
 
@@ -270,18 +537,6 @@ footer {
 
 </section>
 
-<section class="carte" id="lecture" hidden>
-
-    <h2>📖 Bonne lecture !</h2>
-
-    <iframe id="livre" title="Lecture du livre"></iframe>
-
-    <a class="bouton" href="#sommaire">
-        ↑ Retour au sommaire
-    </a>
-
-</section>
-
 <footer>
     <p>💜 Rien à dire…</p>
     Un livre écrit à plusieurs mains<br>
@@ -289,16 +544,284 @@ footer {
 </footer>
 
 <script>
-function lire(page) {
-    const lecture = document.getElementById("lecture");
-    const livre = document.getElementById("livre");
+const URL_SUPABASE =
+    "https://tokzbbjserdzyadcowqv.supabase.co";
 
-    lecture.hidden = false;
+const CLE_PUBLIQUE =
+    "sb_publishable_m8hVixOp0MJ9FWDuZTcATA_6OhBikrD";
 
-    livre.src = "livre%20rien%20a%20dire%20.pdf#page=" + page;
+const fichierPDF = "livre%20rien%20a%20dire%20.pdf";
 
-    lecture.scrollIntoView({ behavior: "smooth" });
+const chapitres = [
+    { titre: "Le commencement du début, le début du commencement", pages: [1] },
+    { titre: "Moi dans toute ma splendeur", pages: [2] },
+    { titre: "Le château d'eau", pages: [3] },
+    { titre: "Ma meilleure amie !!!", pages: [4, 5] },
+    { titre: "…", pages: [6] },
+    { titre: "La mer qui s'effondre sur mon voisin", pages: [7] },
+    { titre: "Infini 8", pages: [8] },
+    { titre: "Tout redevient à la normale (ou pas)", pages: [9] }
+];
+
+let chapitreActuel = 1;
+let pdfPromise = null;
+let renduActuel = 0;
+let note = 0;
+let lectureTerminee = false;
+let voteEnvoye = false;
+
+const el = id => document.getElementById(id);
+
+async function rpc(nom, donnees = {}) {
+    const reponse = await fetch(
+        URL_SUPABASE + "/rest/v1/rpc/" + nom,
+        {
+            method: "POST",
+            headers: {
+                "apikey": CLE_PUBLIQUE,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(donnees)
+        }
+    );
+
+    if (!reponse.ok) {
+        throw new Error("Erreur API : " + reponse.status);
+    }
+
+    const texte = await reponse.text();
+    return texte ? JSON.parse(texte) : null;
 }
+
+async function actualiserStats() {
+    try {
+        const stats = await rpc("get_stats");
+
+        el("visites").textContent = stats.visits;
+        el("lectures").textContent = stats.completed;
+        el("votes").textContent = stats.votes;
+
+        el("moyenne").textContent =
+            stats.average === null
+            ? "— / 10"
+            : Number(stats.average).toFixed(1)
+                .replace(".", ",") + " / 10";
+
+        el("etatStats").textContent =
+            "Statistiques actualisées.";
+
+    } catch (erreur) {
+        el("etatStats").textContent =
+            "Impossible de charger les statistiques.";
+        console.error(erreur);
+    }
+}
+
+async function enregistrerVisite() {
+    try {
+        await rpc("record_event", {
+            event_type: "visit"
+        });
+    } catch (erreur) {
+        console.error(erreur);
+    }
+
+    await actualiserStats();
+}
+
+async function chargerPDF() {
+    if (!pdfPromise) {
+        pdfPromise = (async () => {
+            const pdfjs = await import(
+                "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs"
+            );
+
+            pdfjs.GlobalWorkerOptions.workerSrc =
+                "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs";
+
+            return await pdfjs.getDocument(fichierPDF).promise;
+        })().catch(erreur => {
+            pdfPromise = null;
+            throw erreur;
+        });
+    }
+
+    return pdfPromise;
+}
+
+async function lire(numero) {
+    if (numero < 1 || numero > 8) return;
+
+    chapitreActuel = numero;
+    const rendu = ++renduActuel;
+    const chapitre = chapitres[numero - 1];
+
+    el("lecture").hidden = false;
+    el("fin").hidden = true;
+
+    el("titreChapitre").textContent = chapitre.titre;
+    el("numeroChapitre").textContent =
+        "Chapitre " + numero + " sur 8";
+
+    el("barre").style.width = (numero / 8 * 100) + "%";
+
+    el("precedent").disabled = numero === 1;
+    el("precedentBas").disabled = numero === 1;
+    el("suivant").disabled = numero === 8;
+    el("suivantBas").disabled = numero === 8;
+
+    el("pages").replaceChildren();
+    el("etatLecture").textContent = "Chargement du chapitre...";
+
+    el("lecture").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    try {
+        const pdf = await chargerPDF();
+
+        for (const pageNumero of chapitre.pages) {
+
+            if (rendu !== renduActuel) return;
+
+            const page = await pdf.getPage(pageNumero);
+            const viewport = page.getViewport({ scale: 2 });
+
+            const canvas = document.createElement("canvas");
+
+            canvas.width = Math.ceil(viewport.width);
+            canvas.height = Math.ceil(viewport.height);
+
+            canvas.setAttribute(
+                "aria-label",
+                "Page " + pageNumero + " du livre"
+            );
+
+            await page.render({
+                canvasContext: canvas.getContext("2d"),
+                viewport: viewport
+            }).promise;
+
+            if (rendu !== renduActuel) return;
+
+            el("pages").appendChild(canvas);
+        }
+
+        el("etatLecture").textContent = "";
+
+        el("fin").hidden = numero !== 8;
+
+    } catch (erreur) {
+        if (rendu !== renduActuel) return;
+
+        el("etatLecture").textContent =
+            "Impossible de charger le chapitre. Réessaie depuis le sommaire.";
+
+        console.error(erreur);
+    }
+}
+
+function changer(direction) {
+    lire(chapitreActuel + direction);
+}
+
+async function terminerLecture() {
+    if (lectureTerminee || chapitreActuel !== 8) return;
+
+    el("terminer").disabled = true;
+    el("messageVote").textContent = "Enregistrement...";
+
+    try {
+        await rpc("record_event", {
+            event_type: "completed"
+        });
+
+        lectureTerminee = true;
+
+        el("terminer").hidden = true;
+        el("notation").hidden = false;
+        el("messageVote").textContent = "";
+
+        await actualiserStats();
+
+    } catch (erreur) {
+        el("terminer").disabled = false;
+        el("messageVote").textContent =
+            "Erreur d'enregistrement. Réessaie.";
+    }
+}
+
+for (let i = 1; i <= 10; i++) {
+
+    const bouton = document.createElement("button");
+
+    bouton.className = "note";
+    bouton.textContent = i;
+    bouton.setAttribute("aria-pressed", "false");
+
+    bouton.onclick = () => {
+        if (voteEnvoye) return;
+
+        note = i;
+
+        document.querySelectorAll(".note").forEach(b => {
+            b.classList.remove("active");
+            b.setAttribute("aria-pressed", "false");
+        });
+
+        bouton.classList.add("active");
+        bouton.setAttribute("aria-pressed", "true");
+
+        el("noteChoisie").textContent = i + " / 10";
+        el("envoyer").disabled = false;
+    };
+
+    el("notes").appendChild(bouton);
+}
+
+async function envoyerNote() {
+    if (!lectureTerminee || voteEnvoye ||
+        note < 1 || note > 10) return;
+
+    el("envoyer").disabled = true;
+    document.querySelectorAll(".note").forEach(b => {
+        b.disabled = true;
+    });
+
+    el("messageVote").textContent = "Envoi du vote...";
+
+    const noteEnvoyee = note;
+
+    try {
+        await rpc("record_event", {
+            event_type: "vote",
+            rating: noteEnvoyee
+        });
+
+        voteEnvoye = true;
+
+        el("notation").hidden = true;
+        el("merciVote").hidden = false;
+
+        el("confirmationNote").textContent =
+            "Ta note : " + noteEnvoyee + " / 10";
+
+        el("messageVote").textContent = "";
+
+        await actualiserStats();
+
+    } catch (erreur) {
+        el("envoyer").disabled = false;
+        document.querySelectorAll(".note").forEach(b => {
+            b.disabled = false;
+        });
+
+        el("messageVote").textContent =
+            "Impossible d'envoyer la note. Réessaie.";
+    }
+}
+
+enregistrerVisite();
 </script>
 
 </body>
